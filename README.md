@@ -38,13 +38,25 @@ The system consists of three main subsystems:
 | Cardan joints 6×8 mm and KFL08 bearings (×3) | Low-cost substitute for ball joints between cylinders and platform |
 | Switching power supply | Valve and control power |
 | Air compressor GL-15L (15 L tank, up to 0.8 MPa) | Compressed air supply |
- 
+### Mechanical Design
+<p align="center">
+    <img src="docs/cad/potentiometer_based_measurement.png" alt="potentiometer-based mechanisms" width="800" />
+</p>
+<p align="center">
+    <em>Figure 1. CAD model of the custom position measurement mechanism</em>
+</p>
+<p align="center">
+    <img src="docs/cad/robot_3_rps.png" alt="potentiometer-based mechanisms" width="800" />
+</p>
+<p align="center">
+    <em>Figure 2. Robot 3 RPS</em>
+</p>
 ### Pneumatic Circuit
 <p align="center">
     <img src="docs/pneumatic/pneumatic_circuit.png" alt="Pneumatic Diagram" width="800" />
 </p>
 <p align="center">
-    <em>Figure 1. Pnematic Diagram</em>
+    <em>Figure 3. Pnematic Diagram</em>
 </p>
 
 ### Wiring (as used in src/main.cpp)
@@ -230,3 +242,5 @@ pio device monitor -b 9600         # serial monitor
 - Safety features: sensor-range check, motion timeout, emergency stop.
 - Model the real 3-RPS centre motion in the kinematics and measure the angle error with an IMU.
  
+### Demo
+[link](https://youtube.com/shorts/PK6L1JMeYO8?si=mYDTdRKiefYSVo2V)
