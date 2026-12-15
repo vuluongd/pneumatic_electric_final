@@ -63,6 +63,7 @@ The position of each moving attachment point is calculated as:
 
 
 The rotation matrix of the system is defined as the product of two rotation matrices: one representing rotation about the x-axis by the pitch angle $\alpha$, and the other representing rotation about the y-axis by the yaw angle $\beta$.
+
 $$
 T =
 \begin
@@ -71,5 +72,6 @@ T =
 \sin\beta & -\sin\alpha\cos\beta & \cos\alpha\cos\beta
 \end
 $$
+
 <p align="right">(1)</p>
 
