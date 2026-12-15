@@ -37,4 +37,8 @@ The system consists of three main subsystems:
 | Power supply | Actuator and control power |
 | 8-channel relay module| Solenoid valve switching |
 | Air compressor and reservoir | Pneumatic power supply |
+### Pneumatic Circuit
+<p align="center">
+    <img src="docs/pneumatic/pneumatic_circuit.png" alt="Pneumatic Diagram" width="500" />
+</p>
 
