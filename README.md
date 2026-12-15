@@ -2,21 +2,39 @@
 **Inverse Kinematics and Embedded Actuator Control Using Arduino**
 ## 1. Project Overview
 
-The objective of this project is to develop an embedded control system for a three-actuator parallel mechanism.
-The operator controls the desired platform orientation through a two-axis joystick. The desired pitch and yaw angles are then converted into individual actuator displacement commands using an inverse kinematics model.
-An Arduino Nano processes the joystick inputs, calculates the required actuator positions, and controls the actuators through relay-based switching circuits. Potentiometers provide position feedback for each actuator.
+This project develops an embedded control system for a three-actuator parallel mechanism.
+
+The operator uses a two-axis joystick to set the desired platform orientation. The system then applies a geometric inverse kinematics model to convert the commanded pitch and yaw angles into the
+
+An Arduino Nano processes the joystick inputs, calculates the required actuator positions, and controls three pneumatic cylinders through relay-operated 5/3-way solenoid valves. A custom position measurement mechanism, consisting of a rack-and-pinion assembly coupled to a rotary potentiometer, provides displacement feedback for each cylinder.
 ### Main Features
 
 - Geometric inverse kinematics for a three-actuator parallel mechanism.
 - Joystick-based pitch and yaw commands.
 - Analog input filtering and dead-zone compensation.
+- Three-cylinder pneumatic actuation using 5/3-way solenoid valves.
+- Custom rack-and-pinion position measurement mechanism.
 - Individual actuator position calibration.
+- Potentiometer-based position feedback.
 - Relay-based bidirectional actuator control.
 
 ## 2. System Architecture
-
 The system consists of three main subsystems:
-1. **Input subsystem:** A two-axis joystick provides operator commands.
-2. **Computation subsystem:** An Arduino Nano calculates the desired actuator positions.
-3. **Actuation and feedback subsystem:** Three linear actuators are controlled through relay circuits, with potentiometers measuring their positions.
+1. **Input subsystem:** The operator uses a two-axis joystick to control the platform's pitch and yaw.
+2. **Computation subsystem:** An Arduino Nano processes joystick signals and calculates the required actuator displacements using inverse kinematics.
+3. **Actuation and feedback subsystem:** Three pneumatic cylinders are controlled through 5/3-way solenoid valves, while custom potentiometer-based mechanisms measure their positions.
+### Hardware Components
+
+| Component | Function |
+|---|---|
+| Arduino Nano (ATmega328P) | Embedded controller |
+| Two-axis joystick | Platform orientation input |
+| Pneumatic cylinders MAL16×100 (×3) | Platform actuation |
+| 5/3-way solenoid valves (×3) | Pneumatic directional control |
+| Multi-turn potentiometers, 10 kΩ (×3) | Actuator position feedback |
+| Custom rack-and-pinion mechanisms (×3) | Linear displacement measurement |
+| Relay circuits | Bidirectional actuator switching |
+| Power supply | Actuator and control power |
+| 8-channel relay module| Solenoid valve switching |
+| Air compressor and reservoir | Pneumatic power supply |
 
