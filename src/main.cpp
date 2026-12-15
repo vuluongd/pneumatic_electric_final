@@ -8,16 +8,13 @@ const float Ln = sqrt((R - r) * (R - r) + h * h);
 
 const int joystickX = A6;
 const int joystickY = A7;
-const int joystickButton = 2; 
+const int joystickButton = 2;
 const int centerValue = 512;
-const int minValue = 0;
 const int maxValue = 1023;
-const int DEAD_ZONE = 100;      
-const int SAMPLES = 10;        
-const int SAMPLE_DELAY = 1;   
+const int DEAD_ZONE = 100;
+const int SAMPLES = 10;
+const int SAMPLE_DELAY = 1;
 
-unsigned long previousMillis = 0;
-unsigned long analogReadInterval = 5;
 unsigned long lastJoystickUpdate = 0;
 const unsigned long JOYSTICK_UPDATE_INTERVAL = 50; 
 
@@ -43,23 +40,23 @@ Cylinder cylinders[3] = {
 // System parameters
 bool systemEnabled = false;
 bool isCalibrating = false;
-const float tolerance = 2.00;
+const float TOLERANCE = 1.00;   // sai so cho phep cua xi lanh (mm)
 unsigned long calibrationStartTime;
 bool phase1Complete = false;
 bool phase2Complete = false;
 
-// Calibration timing constants
-unsigned long calibrationPhase1End = 4000;
-unsigned long calibrationPhase2End = 8000;
-
-// Angle limits
-const float YAW_LIMIT = 60.0;
-const float PITCH_LIMIT = 60.0;
+// Angle limits (do)
+// Voi R=35, r=20, h=26.5 (cm) va hanh trinh xi lanh 100 mm, muc tieu xi lanh
+// chi nam trong 0..100 mm khi |goc| <= ~11 do. Gioi han 10 do giu muc tieu
+// trong khoang 13..94 mm. Gioi han cu 60 do cho muc tieu toi ~300 mm.
+const float YAW_LIMIT = 10.0;
+const float PITCH_LIMIT = 10.0;
 
 // Button debounce variables
 bool lastButtonState = HIGH;
+bool stableButtonState = HIGH;
 unsigned long lastDebounceTime = 0;
-unsigned long debounceDelay = 50;
+const unsigned long debounceDelay = 50;
 
 // New function for filtered analog reading
 int readAnalogFiltered(int pin) {
@@ -79,10 +76,10 @@ int applyDeadZone(int value, int center, int threshold) {
     return value;
 }
 
+// Quy doi gia tri analog cua bien tro sang hanh trinh xi lanh (0..100 mm)
 float mapAnalogToLength(int analogValue, int analogMin, int analogMax) {
   analogValue = constrain(analogValue, analogMin, analogMax);
-  float length = map(analogValue, analogMin, analogMax, 0.00, 100.00);
-  return round(length * 100.0) / 100.0;
+  return (float)(analogValue - analogMin) * 100.0 / (float)(analogMax - analogMin);
 }
 void calculateRotationMatrix(float alpha, float beta, float T[3][3]) {
     T[0][0] = cos(beta);
@@ -98,12 +95,12 @@ void calculateRotationMatrix(float alpha, float beta, float T[3][3]) {
 
 float calculateCylinderLength(int i, float alpha, float beta) {
     float Pb[3][3] = {
-        {0, sqrt(3) * R / 2, -sqrt(3) * R / 2},
+        {0, 1.7320508f * R / 2, -1.7320508f * R / 2},
         {R, -R / 2, -R / 2},
         {0, 0, 0}
     };
     float Pt[3][3] = {
-        {0, sqrt(3) * r / 2, -sqrt(3) * r / 2},
+        {0, 1.7320508f * r / 2, -1.7320508f * r / 2},
         {r, -r / 2, -r / 2},
         {0, 0, 0}
     };
@@ -122,7 +119,11 @@ float calculateCylinderLength(int i, float alpha, float beta) {
     float deltaZ = (Bt[2] + Po[2]) - Pb[2][i];
 
     float L = sqrt(deltaX * deltaX + deltaY * deltaY + deltaZ * deltaZ);
-    return round(((L - Ln) * 10)+50);
+
+    // (L - Ln) tinh bang cm -> nhan 10 de doi ra mm; +50 de lay giua hanh
+    // trinh (xi lanh 100 mm) lam vi tri 0 do. Ket qua duoc kep trong 0..100 mm.
+    float target = round((L - Ln) * 10.0 + 50.0);
+    return constrain(target, 0.0, 100.0);
 }
 
 
@@ -131,17 +132,38 @@ void calculateAllCylinders(float alpha, float beta, Cylinder cylinders[], int nu
     cylinders[i].targetPos = calculateCylinderLength(i, alpha, beta);
   }
 }
+void resetCalibrationData() {
+  phase1Complete = false;
+  phase2Complete = false;
+  for (int i = 0; i < 3; i++) {
+    cylinders[i].analogMin = 0;
+    cylinders[i].analogMax = 0;
+    cylinders[i].analogSum = 0;
+    cylinders[i].analogReadCount = 0;
+    cylinders[i].lastAnalogRead = 0;
+  }
+}
+
+// Nut nhan joystick (INPUT_PULLUP: nhan = LOW). Chong rung, bat dau hieu chuan
+// khi phat hien canh xuong (HIGH -> LOW) da on dinh.
 void handleButton() {
-  bool currentButtonState = digitalRead(joystickButton)
-    
-    if (!isCalibrating && !systemEnabled) {
+  bool reading = digitalRead(joystickButton);
+
+  if (reading != lastButtonState) {
+    lastDebounceTime = millis();
+  }
+  lastButtonState = reading;
+
+  if ((millis() - lastDebounceTime) > debounceDelay && reading != stableButtonState) {
+    stableButtonState = reading;
+
+    if (stableButtonState == LOW && !isCalibrating && !systemEnabled) {
       Serial.println("Starting calibration...");
+      resetCalibrationData();
       isCalibrating = true;
       calibrationStartTime = millis();
     }
   }
-  
-  lastButtonState = currentButtonState;
 }
 void calibrateCylinders() {
   unsigned long elapsedTime = millis() - calibrationStartTime;
@@ -156,7 +178,6 @@ void calibrateCylinders() {
 
   if (!phase1Complete) {
     // Phase 1: Extend cylinders to read MAX value
-    Serial.println("Phase 1: Extending cylinders");
     bool allCylindersComplete = true;
     
     for (int i = 0; i < 3; i++) {
@@ -184,22 +205,27 @@ void calibrateCylinders() {
       } else {
         allCylindersComplete = false;
       }
+
+      // Chua du 10 mau thi chua xong, ke ca khi chua toi luot doc
+      if (cylinders[i].analogReadCount < 10) {
+        allCylindersComplete = false;
+      }
     }
-    
+
     if (allCylindersComplete) {
       phase1Complete = true;
+      Serial.println("Phase 1 done. Phase 2: Retracting cylinders");
       // Reset counters for phase 2
       for (int i = 0; i < 3; i++) {
         cylinders[i].analogSum = 0;
         cylinders[i].analogReadCount = 0;
       }
     }
-    return; 
+    return;
   }
 
   if (!phase2Complete) {
     // Phase 2: Retract cylinders to read MIN value
-    Serial.println("Phase 2: Retracting cylinders");
     bool allCylindersComplete = true;
     
     for (int i = 0; i < 3; i++) {
@@ -227,12 +253,16 @@ void calibrateCylinders() {
       } else {
         allCylindersComplete = false;
       }
+
+      if (cylinders[i].analogReadCount < 10) {
+        allCylindersComplete = false;
+      }
     }
-    
+
     if (allCylindersComplete) {
       phase2Complete = true;
     }
-    return;  
+    return;
   }
 
   // Phase 3: Complete calibration only when both phases are done
@@ -274,27 +304,31 @@ void calibrateCylinders() {
   } else {
     // Reset calibration if invalid
     Serial.println("Calibration failed! Resetting...");
+    for (int i = 0; i < 3; i++) {
+      digitalWrite(cylinders[i].relayA, HIGH);
+      digitalWrite(cylinders[i].relayB, HIGH);
+    }
     isCalibrating = false;
     systemEnabled = false;
+    resetCalibrationData();   // xoa so lieu hieu chuan loi
   }
 
-  // Reset phase flags for next calibration
+  // Reset phase flags for next calibration (giu lai analogMin/analogMax)
   phase1Complete = false;
   phase2Complete = false;
 }
+
 void controlCylinders(Cylinder cylinders[], int numCylinders) {
-  const float tolerance = 1.00;
-  
   for (int i = 0; i < numCylinders; i++) {
     int currentAnalog = analogRead(cylinders[i].potPin);
-    float currentLength = map(currentAnalog, cylinders[i].analogMin, 
-                            cylinders[i].analogMax, 0, 100);
-                            
-    if (currentLength < cylinders[i].targetPos - tolerance) {
+    float currentLength = mapAnalogToLength(currentAnalog, cylinders[i].analogMin,
+                                            cylinders[i].analogMax);
+
+    if (currentLength < cylinders[i].targetPos - TOLERANCE) {
       digitalWrite(cylinders[i].relayA, LOW);
       digitalWrite(cylinders[i].relayB, HIGH);
-    } 
-    else if (currentLength > cylinders[i].targetPos + tolerance) {
+    }
+    else if (currentLength > cylinders[i].targetPos + TOLERANCE) {
       digitalWrite(cylinders[i].relayA, HIGH);
       digitalWrite(cylinders[i].relayB, LOW);
     } 
