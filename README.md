@@ -67,7 +67,6 @@ The rotation matrix of the system is defined as the product of two rotation matr
 $$
 T = \begin{bmatrix} \cos\alpha & \sin\alpha\cos\beta & -\cos\alpha\sin\beta \\ 0 & \cos\alpha & -\sin\alpha \\ \sin\beta & -\sin\alpha\cos\beta & \cos\alpha\cos\beta \end{bmatrix} \tag{1}
 $$
-$
 Taking the center of the fix-base (CS1) as the origin, the positions of the joints [A1, A2, A3] are represented by the following matrix.
 $$
 \mathbf{P}_{t\text{-}CS1} = \left[\mathbf{A}1\,\mathbf{A}2\,\mathbf{A}3\right] = \begin{bmatrix} 0 & \dfrac{\sqrt{3}R}{2} & \dfrac{-\sqrt{3}R}{2} \\ R & \dfrac{-R}{2} & \dfrac{-R}{2} \\ 0 & 0 & 0 \end{bmatrix} \tag{2}
