@@ -39,6 +39,6 @@ The system consists of three main subsystems:
 | Air compressor and reservoir | Pneumatic power supply |
 ### Pneumatic Circuit
 <p align="center">
-    <img src="docs/pneumatic/pneumatic_circuit.png" alt="Pneumatic Diagram" width="500" />
+    <img src="docs/pneumatic/pneumatic_circuit.png" alt="Pneumatic Diagram" width="800" />
 </p>
 
