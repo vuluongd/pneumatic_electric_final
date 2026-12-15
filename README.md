@@ -1,1 +1,1 @@
-Joystick-Controlled Three-Actuator Parallel Manipulator
+#Joystick-Controlled Three-Actuator Parallel Manipulator
