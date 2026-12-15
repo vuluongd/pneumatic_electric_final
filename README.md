@@ -41,4 +41,25 @@ The system consists of three main subsystems:
 <p align="center">
     <img src="docs/pneumatic/pneumatic_circuit.png" alt="Pneumatic Diagram" width="800" />
 </p>
+<p align="center">
+    <em>Figure 1. Pnematic Diagram</em>
+</p>
 
+## 3. Inverse Kinematic
+<p align="center">
+    <img src="docs/parallel/parallel_robot.png" alt="The 3-RPS Parallel Robot Mechanism and Its Coordinate Systems" width="800" />
+</p>
+<p align="center">
+    <em>Figure 2. The 3-RPS Parallel Robot Mechanism and Its Coordinate Systems</em>
+</p>
+
+The inverse kinematics model calculates the required length of each actuator based on the desired platform orientation.
+
+The mechanism is represented using fixed base attachment points and moving-platform attachment points.
+
+A rotation matrix is used to transform the moving-platform geometry according to the commanded orientation.
+
+The position of each moving attachment point is calculated as:
+
+
+The rotation matrix of the system is defined as the product of two rotation matrices: one representing rotation about the x-axis by the pitch angle $\alpha$, and the other representing rotation about the y-axis by the yaw angle $\beta.
