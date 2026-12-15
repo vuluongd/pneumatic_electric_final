@@ -69,11 +69,11 @@ T = \begin{bmatrix} \cos\alpha & \sin\alpha\cos\beta & -\cos\alpha\sin\beta \\ 0
 ```
 Taking the center of the fix-base (CS1) as the origin, the positions of the joints [A1, A2, A3] are represented by the following matrix.
 ```math
-\mathbf{P}_{t\text{-}CS1} = \left[\mathbf{A}1\,\mathbf{A}2\,\mathbf{A}3\right] = \begin{bmatrix} 0 & \dfrac{\sqrt{3}R}{2} & \dfrac{-\sqrt{3}R}{2} \\ R & \dfrac{-R}{2} & \dfrac{-R}{2} \\ 0 & 0 & 0 \end{bmatrix} \tag{2}
+\mathbf{P}_{t\text{-}CS1} = \left[\mathbf{A}1\,\mathbf{A}2\,\mathbf{A}3\right] = \begin{bmatrix} 0 & \dfrac{\sqrt{3}R}{2} & \dfrac{-\sqrt{3}R}{2} \\ R & \dfrac{-R}{2} & \dfrac{-R}{2} \\ 0 & 0 & 0 \end{bmatrix}
 ```
 Project the move-base (CS2) onto the plane containing the fix-base, and consider a coordinate system with the center of the fix-base as the origin. The joint positions of CS2 can then be determined.
 ```math
-\mathbf{P}_{t\text{-}CS2} = \left[\mathbf{B}1\,\mathbf{B}2\,\mathbf{B}3\right] = \begin{bmatrix} 0 & \dfrac{\sqrt{3}r}{2} & \dfrac{-\sqrt{3}r}{2} \\ r & \dfrac{-r}{2} & \dfrac{-r}{2} \\ 0 & 0 & 0 \end{bmatrix} \tag{3}
+\mathbf{P}_{t\text{-}CS2} = \left[\mathbf{B}1\,\mathbf{B}2\,\mathbf{B}3\right] = \begin{bmatrix} 0 & \dfrac{\sqrt{3}r}{2} & \dfrac{-\sqrt{3}r}{2} \\ r & \dfrac{-r}{2} & \dfrac{-r}{2} \\ 0 & 0 & 0 \end{bmatrix}
 ```
 As $\alpha$ and $\beta$ vary over a certain range, the required displacement of each cylinder is determined by the following equation, where $i$ denotes the corresponding cylinder index (matching the column indices of the matrices above), $h$ is the distance between the two plates, and $k$ is the unit vector along the z-axis.
 ```math
